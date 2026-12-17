@@ -26,7 +26,9 @@
   + encode working (hevc_qsv, VP9, VP8 tried), no capture errors; laptop has hybrid graphics (Intel + NVIDIA).
   Diagnosis: the app window rendered on the NVIDIA GPU is not captured by DXGI duplication on the Intel-attached
   display (known Optimus issue). Advised: set that app to "Power saving" in Windows Graphics settings, or turn off
-  its hardware acceleration. Not a JustKeep code change. Awaiting user result.
+  its hardware acceleration. User did both (Edge accel off + Power saving): STILL black. Next try: on the REMOTE,
+  Settings > General > untick "Capture screen using DirectX" (option enable-directx-capture=N -> video_service.rs:648
+  falls back to GDI capture). If that also fails, consider shipping a different default; no code change yet.
 - ✅ CI client-build v0.3.0 SUCCEEDED after the flutter-action fix (created a draft prerelease). NEXT: user publishes
   the existing draft "JustKeep v0.3.0" (edit draft > Publish), not a new release.
 - (earlier) CI client-build for v0.3.0 FAILED in "Build the client": `'flutter' is not recognized` after a 9 min Rust build.
