@@ -22,6 +22,10 @@
   Fixed: deleted flutter/.dart_tool + flutter/build, pub get, build-pyonly.ps1. UI renders (ID shown, Powered by JustKeep).
   New zip dist\JustKeep-0.3.0-win-x64.zip sha256 48ed218009472581be3b066347f4201dc6f23bc4761e2829a88df51d3c9983bd.
   Debug helper: scripts\debug-run-client.ps1 (captures Flutter stdout + screenshot). NOT committed.
+- CI client-build for v0.3.0 FAILED in "Build the client": `'flutter' is not recognized` after a 9 min Rust build.
+  Cause: subosito/flutter-action v2.12.0 unzips with `unzip`, missing on current windows-2022 images (fixed upstream
+  in v2.24.0). Fix: pinned v2.24.0 (65e58227) + new fail-fast "Check Flutter is usable" step. Committed locally;
+  user pushes (my git push hangs on the credential prompt), then re-runs client-build release_tag v0.3.0.
 - ✅ v0.3.0 USER-CONFIRMED (Task Manager shows JustKeep). wip commits squashed into one "v0.3.0" commit, pushed to
   development (triggers ci only; deploy-int is path-filtered to server/helm). NEXT: user runs client-build workflow
   with release ON + release_tag v0.3.0, then publishes the draft release.
