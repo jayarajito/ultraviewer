@@ -1,0 +1,14 @@
+{
+    "version":  "v1",
+    "hooks":  [
+                  {
+                      "name":  "Keep handoff current",
+                      "trigger":  "UserPromptSubmit",
+                      "description":  "Keeps the Current state block of the handoff file up to date and reports high-CPU events.",
+                      "action":  {
+                                     "type":  "agent",
+                                     "prompt":  "If the previous work changed the state of the project (code built, tests run, decision made, blocker found), first update the \u0027Current state\u0027 block in docs/handoff.md with 2-5 short lines (what is done, what is running, next step), then continue with the user\u0027s request. Skip this if nothing changed. Also read C:/Users/JAYARAJ/.kiro/session-guard/cpu-events.log if it exists and mention to the user any new high-CPU events."
+                                 }
+                  }
+              ]
+}

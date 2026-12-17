@@ -7,7 +7,19 @@ inclusion: always
 > Update this at the end of every work session. Newest entry on top.
 > Legend: âœ… done Â· ðŸš§ in progress Â· â­ï¸ next Â· â“ open question / needs decision
 
-## Current status: v0.2.2 built locally, verified, packaged. NOT yet committed/pushed/released.
+## Current status: v0.3.0 (rename to "JustKeep", icon "JK") built locally, verified, packaged. NOT committed/released.
+
+### v0.3.0 (2026-12-17) — rename JustKeepRemote -> JustKeep
+- Project moved out of OneDrive to C:\Users\JAYARAJ\Development\Projects\UltraviewerClone\ultraviewer; C:\jkr junction recreated.
+- AppName default -> JustKeep (apply-jkr-patches, verify/package/shortpath scripts, client-build.yml, README, update UA).
+  Icon placeholder text "JK". VERSION 0.3.0. New name => new %APPDATA%\JustKeep, service and install dir: installs
+  side by side with 0.2.x, no settings/ID/password migration.
+- Installed copy: minimize-to-tray confirmed. Exe FileDescription (Task Manager name) now just "JustKeep".
+- verify-client ALL PASS; dist\JustKeep-0.3.0-win-x64.zip sha256 0fc4da0f...5f89 (earlier 48ed2180...83bd (first zip had a black window from a
+  stale Dart plugin registrant after a broken Pub cache; fixed by deleting flutter/.dart_tool and rebuilding). Details/gotchas in docs/handoff.md.
+- NEXT: user test, commit+push, client-build with release_tag v0.3.0.
+
+## Earlier status: v0.2.2 built locally, verified, packaged.
 
 ### v0.2.2 (2026-11-01) — fix: Publisher/CompanyName showed upstream's company
 - v0.2.1 was released and the update-banner end-to-end flow was CONFIRMED WORKING by the user (installed

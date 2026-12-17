@@ -1,4 +1,4 @@
-# Generates the placeholder JustKeepRemote icon set ("JKR" on a blue gradient rounded square)
+# Generates the placeholder JustKeep icon set ("JK" on a blue gradient rounded square)
 # into client\branding\out\. Replace this script's output with real artwork later; the patch
 # script (client\apply-jkr-patches.ps1) copies whatever is in client\branding\out into the client.
 #
@@ -24,17 +24,17 @@ function New-IconBitmap([int]$size) {
     $rect = New-Object System.Drawing.Rectangle 0, 0, $size, $size
     $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 0, 113, 255)), ([System.Drawing.Color]::FromArgb(255, 0, 191, 225)), 45
     $g.FillPath($brush, $path)
-    # "JKR" centred, bold, white; shrink the font until it fits 84% of the width.
+    # "JK" centred, bold, white; shrink the font until it fits 84% of the width.
     $fs = [single]($size * 0.46)
     do {
         $font = New-Object System.Drawing.Font 'Segoe UI', $fs, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-        $sz = $g.MeasureString('JKR', $font)
+        $sz = $g.MeasureString('JK', $font)
         if ($sz.Width -le $size * 0.84) { break }
         $fs = $fs - 1
     } while ($fs -gt 4)
     $sf = New-Object System.Drawing.StringFormat
     $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
-    $g.DrawString('JKR', $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, 0, $size, ($size * 1.02)), $sf)
+    $g.DrawString('JK', $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, 0, $size, ($size * 1.02)), $sf)
     $g.Dispose(); $brush.Dispose(); $path.Dispose()
     return $bmp
 }

@@ -29,3 +29,6 @@ helm-rendered/
 __pycache__/
 tools/
 dist/
+
+# local debug output of scripts/debug-run-client.ps1 (screenshots show ID/password)
+scripts/debug-run/

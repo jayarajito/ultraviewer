@@ -8,7 +8,7 @@ param(
     [string]$Dir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'vendor\rustdesk\flutter\build\windows\x64\runner\Release'),
     [string]$ServerHost = 'jkr.jayarajnarayanan.in',
     [string]$Key = 'WBQWPJXUFJcOp+ndfi9d6B+IOh719m5PNsa+45G6H0s=',
-    [string]$AppName = 'JustKeepRemote',
+    [string]$AppName = 'JustKeep',
     [string]$Repo = 'jayarajito/ultraviewer'
 )
 $ErrorActionPreference = 'Stop'
@@ -42,7 +42,7 @@ Check ((Count $s $ver) -ge 1) "contains its own version $ver"
 Write-Host "== $exe ==" -ForegroundColor Cyan
 $vi = (Get-Item $exe).VersionInfo
 Check ($vi.ProductName -eq $AppName) "ProductName is '$($vi.ProductName)' (want $AppName)"
-Check ($vi.FileDescription -like "$AppName*") "FileDescription is '$($vi.FileDescription)'"
+Check ($vi.FileDescription -eq $AppName) "FileDescription (Task Manager name) is '$($vi.FileDescription)' (want $AppName)"
 # Windows shows CompanyName as "Publisher" in security/firewall dialogs; it must not say the
 # upstream company (it would falsely look like they published this binary).
 Check ($vi.CompanyName -eq $AppName) "CompanyName (Publisher) is '$($vi.CompanyName)' (want $AppName)"

@@ -1,10 +1,10 @@
-# JustKeepRemote
+# JustKeep
 
 An open-source, UltraViewer-style remote desktop for Windows. A helper enters a partner's ID and
 password to see and control their PC. No time limits, no nag screens, and it talks only to a server
 you run yourself.
 
-JustKeepRemote is a modified build of [RustDesk](https://github.com/rustdesk/rustdesk) 1.5.1 and the
+JustKeep is a modified build of [RustDesk](https://github.com/rustdesk/rustdesk) 1.5.1 and the
 [rustdesk-server](https://github.com/rustdesk/rustdesk-server) 1.1.17 (hbbs + hbbr). It is licensed
 under the **GNU AGPL v3** (see `LICENSE`). Upstream copyright notices are kept.
 
@@ -12,7 +12,7 @@ under the **GNU AGPL v3** (see `LICENSE`). Upstream copyright notices are kept.
 
 - Preconfigured for our server (`jkr.jayarajnarayanan.in`) and its public key. No setup script needed.
 - The server address, relay and key are locked in the UI.
-- Renamed and re-branded (own settings folder `%APPDATA%\JustKeepRemote`, own Windows service name).
+- Renamed and re-branded (own settings folder `%APPDATA%\JustKeep`, own Windows service name).
 - The client never contacts rustdesk.com (update check, hardware-fingerprint upload, default API host and
   the public fallback server are removed). The server image removes the same upstream phone-home.
 - Everything is built from source by GitHub Actions from a pinned upstream commit.
@@ -23,7 +23,7 @@ That script is the corresponding source for our changes.
 ## Using the client
 
 1. Download the zip from the latest [release](../../releases) and check it against the `.sha256` file.
-2. Unzip and run `JustKeepRemote.exe`. The bottom-left should show **Ready**.
+2. Unzip and run `JustKeep.exe`. The bottom-left should show **Ready**.
 3. Give the helper your **ID** and password, or enter a partner's ID to connect.
 4. For unattended access, UAC prompts and the Windows login screen, click **Install** (accept the UAC
    prompt) and set a permanent password in Settings > Security. Installing registers a Windows service.

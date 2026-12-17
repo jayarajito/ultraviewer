@@ -1,4 +1,4 @@
-# Applies the JustKeepRemote (M2) source patches to the RustDesk 1.5.1 checkout in vendor/rustdesk.
+# Applies the JustKeep (M2) source patches to the RustDesk 1.5.1 checkout in vendor/rustdesk.
 #
 #   powershell -ExecutionPolicy Bypass -File client\apply-jkr-patches.ps1 -Key '<prod public key>'
 #   ... -DryRun    only verify that every anchor is found exactly once; change nothing
@@ -16,7 +16,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$Key,
     [string]$ServerHost = 'jkr.jayarajnarayanan.in',
-    [string]$AppName    = 'JustKeepRemote',
+    [string]$AppName    = 'JustKeep',
     [string]$Repo       = 'jayarajito/ultraviewer',   # GitHub owner/name: update check + links
     [string]$Vendor     = '',
     [switch]$DryRun
@@ -111,15 +111,16 @@ if ($enText.Contains('RustDesk')) {
     Write-Host "  ok    en.rs: $([regex]::Matches($enText,'RustDesk').Count) occurrences renamed"
 } else { Write-Host "  skip  (already applied) en.rs strings" }
 
-# Windows exe metadata. CompanyName is the "Publisher" Windows shows in security/firewall
+# Windows exe metadata. FileDescription is the name Task Manager shows, so it is just $AppName.
+# CompanyName is the "Publisher" Windows shows in security/firewall
 # dialogs - leaving it as the upstream company name was misleading (it looks like Purslane Tech
 # published this binary, which they didn't), so it is renamed too. LegalCopyright is left alone:
 # that is the textual copyright notice, and AGPL requires keeping the original authors credited.
-Edit-Line 'flutter\windows\runner\Runner.rc' 'VALUE "FileDescription", "RustDesk Remote Desktop" "\0"' "VALUE `"FileDescription`", `"$AppName Remote Desktop`" `"\0`"" 'exe FileDescription'
+Edit-Line 'flutter\windows\runner\Runner.rc' 'VALUE "FileDescription", "RustDesk Remote Desktop" "\0"' "VALUE `"FileDescription`", `"$AppName`" `"\0`"" 'exe FileDescription'
 Edit-Line 'flutter\windows\runner\Runner.rc' 'VALUE "ProductName", "RustDesk" "\0"' "VALUE `"ProductName`", `"$AppName`" `"\0`"" 'exe ProductName'
 Edit-Line 'flutter\windows\runner\Runner.rc' 'VALUE "CompanyName", "Purslane Tech Pte. Ltd." "\0"' "VALUE `"CompanyName`", `"$AppName`" `"\0`"" 'exe CompanyName (Publisher)'
 Edit-Line 'Cargo.toml' 'ProductName = "RustDesk"' "ProductName = `"$AppName`"" 'librustdesk ProductName'
-Edit-Line 'Cargo.toml' 'FileDescription = "RustDesk Remote Desktop"' "FileDescription = `"$AppName Remote Desktop`"" 'librustdesk FileDescription'
+Edit-Line 'Cargo.toml' 'FileDescription = "RustDesk Remote Desktop"' "FileDescription = `"$AppName`"" 'librustdesk FileDescription'
 
 # ---------------------------------------------------------------------------------------------
 # v0.2.0: update check against OUR GitHub releases (replaces upstream's, which stays removed)

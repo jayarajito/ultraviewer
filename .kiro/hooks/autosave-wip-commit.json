@@ -1,0 +1,15 @@
+{
+    "version":  "v1",
+    "hooks":  [
+                  {
+                      "name":  "Autosave wip commit",
+                      "trigger":  "Stop",
+                      "description":  "After each agent turn, make a local wip commit on the current branch so a crash loses little (nothing is pushed).",
+                      "action":  {
+                                     "type":  "command",
+                                     "command":  "powershell -NoProfile -File \"C:\\Users\\JAYARAJ\\.kiro\\session-guard\\autosave.ps1\" -Project . -Reason turn",
+                                     "timeout":  60
+                                 }
+                  }
+              ]
+}

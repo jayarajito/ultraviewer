@@ -1,4 +1,4 @@
-//! JustKeepRemote update check: the pure decision logic (no I/O, so it is unit-tested on its own).
+//! JustKeep update check: the pure decision logic (no I/O, so it is unit-tested on its own).
 //!
 //! Input is the JSON array returned by `GET /repos/{owner}/{repo}/releases`. The newest
 //! non-draft release that is newer than the running version wins. Only release pages under

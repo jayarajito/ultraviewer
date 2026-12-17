@@ -1,6 +1,6 @@
 name: Build client (Windows)
 
-# Builds the JustKeepRemote Windows client from source: the pinned upstream RustDesk checkout
+# Builds the JustKeep Windows client from source: the pinned upstream RustDesk checkout
 # plus our patches (client/apply-jkr-patches.ps1). Uploads a zip as a workflow artifact and,
 # when asked, creates a DRAFT GitHub release for you to review and publish.
 #
@@ -75,7 +75,7 @@ jobs:
           if [ "$RELEASE" = "true" ] && [ "$TAG" != "v$version" ]; then
             echo "::error::release_tag must be exactly v$version (client/VERSION is $version); got '$TAG'. Bump client/VERSION first."; exit 1
           fi
-          echo "Building JustKeepRemote $version"
+          echo "Building JustKeep $version"
 
   bridge:
     name: Generate Flutter-Rust bridge
@@ -198,7 +198,7 @@ jobs:
 
       # Our changes to the client: server + key, name, no phone-home, locked settings, branding.
       # Fails if any anchor line moved.
-      - name: Apply JustKeepRemote patches
+      - name: Apply JustKeep patches
         shell: pwsh
         run: |
           ./client/apply-jkr-patches.ps1 -Key $env:SERVER_KEY -ServerHost $env:SERVER_HOST `
@@ -293,7 +293,7 @@ jobs:
       - name: Upload client zip
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: JustKeepRemote-windows-x64
+          name: JustKeep-windows-x64
           if-no-files-found: error
           path: |
             dist/*.zip
@@ -311,7 +311,7 @@ jobs:
       - name: Download client zip
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: JustKeepRemote-windows-x64
+          name: JustKeep-windows-x64
           path: dist
 
       - name: Create draft release
@@ -321,16 +321,16 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          JustKeepRemote Windows client, built by GitHub Actions run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}.
+          JustKeep Windows client, built by GitHub Actions run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}.
 
           Based on RustDesk (AGPL-3.0). Corresponding source: this repository at commit ${GITHUB_SHA}
           (patches in \`client/apply-jkr-patches.ps1\`) applied to ${UPSTREAM_REPO} at ${UPSTREAM_REF}
           (hbb_common ${UPSTREAM_HBB_COMMON}).
 
-          Unzip and run JustKeepRemote.exe. Click Install for unattended access and UAC / login-screen control.
+          Unzip and run JustKeep.exe. Click Install for unattended access and UAC / login-screen control.
           The build is not code-signed, so Windows SmartScreen may warn.
           Verify the download with the .sha256 file.
           EOF
           gh release create "$TAG" dist/*.zip dist/*.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "JustKeepRemote $TAG" --notes-file notes.md --draft --prerelease
+            --title "JustKeep $TAG" --notes-file notes.md --draft --prerelease

@@ -1,4 +1,4 @@
-//! JustKeepRemote update check.
+//! JustKeep update check.
 //!
 //! Asks GitHub whether a newer release of this project exists. If so, the existing "new version"
 //! banner in the main window is pointed at that release page. NOTHING is downloaded or installed
@@ -40,7 +40,7 @@ async fn fetch(url: &str, tls_type: TlsType) -> ResultType<Vec<u8>> {
     let client = create_http_client_async(tls_type, false);
     let resp = client
         .get(url)
-        .header("User-Agent", format!("JustKeepRemote/{JKR_VERSION}"))
+        .header("User-Agent", format!("JustKeep/{JKR_VERSION}"))
         .header("Accept", "application/vnd.github+json")
         .timeout(Duration::from_secs(20))
         .send()
