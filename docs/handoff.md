@@ -29,7 +29,8 @@
   its hardware acceleration. User did both (Edge accel off + Power saving): STILL black. Next try: on the REMOTE,
   Settings > General > untick "Capture screen using DirectX" (option enable-directx-capture=N -> video_service.rs:648
   falls back to GDI capture). User: GDI also did NOT help. Since both DXGI and GDI show it black, the window most
-  likely excludes itself from capture (SetWindowDisplayAffinity / DRM). Asked user WHICH app + fresh remote logs.
+  likely excludes itself from capture (SetWindowDisplayAffinity / DRM). PARKED by user (2026-12-17), unresolved.
+  If resumed: ask which app, Win+Shift+S test on the remote, fresh logs with DirectX capture off.
 - ✅ CI client-build v0.3.0 SUCCEEDED after the flutter-action fix (created a draft prerelease). NEXT: user publishes
   the existing draft "JustKeep v0.3.0" (edit draft > Publish), not a new release.
 - (earlier) CI client-build for v0.3.0 FAILED in "Build the client": `'flutter' is not recognized` after a 9 min Rust build.
