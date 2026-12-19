@@ -22,6 +22,10 @@
   Fixed: deleted flutter/.dart_tool + flutter/build, pub get, build-pyonly.ps1. UI renders (ID shown, Powered by JustKeep).
   New zip dist\JustKeep-0.3.0-win-x64.zip sha256 48ed218009472581be3b066347f4201dc6f23bc4761e2829a88df51d3c9983bd.
   Debug helper: scripts\debug-run-client.ps1 (captures Flutter stdout + screenshot). NOT committed.
+- DECISION PENDING (user wants to own/modify all source, not rely on upstream RustDesk): options A keep patch script,
+  B fork vendor/rustdesk(+hbb_common, rustdesk-server) into this repo and edit directly, C rewrite modules (e.g.
+  capture via Windows Graphics Capture). AGPL: forks stay AGPL with notices; only fully self-written code can be
+  relicensed. Asked user: goal (B+C-selected vs full rewrite) and the list of changes from their research.
 - Screen-capture walkthrough written: docs/SCREEN-CAPTURE.md (linked from CODEBASE.md).
 - Codebase tour written: docs/CODEBASE.md (architecture, patch script, server/Helm, CI, scripts, release steps).
 - Kiro "Large always-included steering" warning fixed: .kiro/steering/progress-log.md (51 KB) moved to
