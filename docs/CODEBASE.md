@@ -150,6 +150,8 @@ Key Rust files:
 | `flutter/lib/desktop/…` | Desktop UI: home page, settings page, remote session page and toolbar, tabs. |
 | `flutter/lib/common.dart`, `models/` | Shared UI helpers and state; `mainGetLocalBoolOptionSync` etc. read the options. |
 
+> Screen capture in detail (DXGI vs GDI, the video loop, encoders, log lines): `docs/SCREEN-CAPTURE.md`.
+
 ### Processes on an installed Windows machine
 
 ```
