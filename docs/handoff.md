@@ -22,6 +22,11 @@
   Fixed: deleted flutter/.dart_tool + flutter/build, pub get, build-pyonly.ps1. UI renders (ID shown, Powered by JustKeep).
   New zip dist\JustKeep-0.3.0-win-x64.zip sha256 48ed218009472581be3b066347f4201dc6f23bc4761e2829a88df51d3c9983bd.
   Debug helper: scripts\debug-run-client.ps1 (captures Flutter stdout + screenshot). NOT committed.
+- CI fork build FAILED before compilation in patch-script guard: script successfully said all changes were already applied,
+  but CI entered the `pwsh` step with stale `$LASTEXITCODE=1`; invoking a .ps1 without explicit `exit 0` preserves it.
+  Fixed apply-jkr-patches.ps1 with explicit `exit 0` after success; also reports copied update/icon files as skip vs ok.
+  Reproduced locally with `$LASTEXITCODE=1` before invocation: now exits 0 and leaves fork unchanged. Commit/push pending;
+  re-run client-build release OFF after push.
 - ✅ OPTION B DONE (2026-12-19): client source forked into client/rustdesk (import 20eb126 = pristine upstream,
   d3ef925 = our patches). Scripts + client-build.yml now build client/rustdesk (no upstream checkout; patch script
   runs as a no-change guard). Rust target moved from vendor/rustdesk. Local build from the fork OK, verify-client

@@ -13,6 +13,8 @@ Current state, commands and gotchas: `docs/handoff.md`. Keep THIS file short (it
 - **Client source is now OUR FORK in `client/rustdesk`** (2026-12-19): upstream 1.5.1 imported unmodified (commit
   20eb126), our patches applied and committed (d3ef925). Build + CI use it; no upstream fetch. Patch script kept
   (re-runs skip; CI guard fails if it would change anything). Server (`vendor/rustdesk-server`) not forked yet. Based on RustDesk 1.5.1 (AGPL-3.0), patched by `client/apply-jkr-patches.ps1`.
+- Fork CI guard fix pending push: `apply-jkr-patches.ps1` now explicitly `exit 0` after success. GitHub's pwsh
+  step had a stale `$LASTEXITCODE=1`; all edits were skipped but the workflow treated the script as failed.
 - Server (hbbs+hbbr) runs on the shared kubeadm cluster via Helm chart `helm/jkr-server`:
   prod `jkr.jayarajnarayanan.in` ports 21115-21119 (ns jkr-prod), int 22115-22119 (ns jkr-int).
   `development` branch -> deploy-int; `main` -> prod only (manual). ECR pull secret expires in 12h:

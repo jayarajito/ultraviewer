@@ -175,8 +175,12 @@ foreach ($m in 'jkr_update_logic', 'jkr_update') {
     if ($code.Contains('@JKR_')) { throw "unreplaced placeholder left in $m.rs" }
     $dst = Join-Path $Vendor "src\$m.rs"
     # Only write when the content differs: a rewrite bumps the timestamp and forces cargo to recompile the crate.
-    if (-not $DryRun -and (-not (Test-Path $dst) -or [IO.File]::ReadAllText($dst) -ne $code)) { [IO.File]::WriteAllText($dst, $code) }
-    Write-Host "  ok    src\$m.rs"
+    if (-not $DryRun -and (-not (Test-Path $dst) -or [IO.File]::ReadAllText($dst) -ne $code)) {
+        [IO.File]::WriteAllText($dst, $code)
+        Write-Host "  ok    src\$m.rs"
+    } else {
+        Write-Host "  skip  (already applied) src\$m.rs"
+    }
 }
 Edit-Line 'src\lib.rs' 'pub mod common;' "pub mod common;`nmod jkr_update_logic;`nmod jkr_update;" 'register update modules'
 Edit-Line $com "pub fn check_software_update() {`n    if is_custom_client() {`n        return;`n    }" `
@@ -219,9 +223,14 @@ $icons = @(
 foreach ($i in $icons) {
     $dst = Join-Path $Vendor $i[1]
     $srcIcon = Join-Path $brand $i[0]
-    if (-not $DryRun -and (-not (Test-Path $dst) -or (Get-FileHash $srcIcon).Hash -ne (Get-FileHash $dst).Hash)) { Copy-Item $srcIcon $dst -Force }
-    Write-Host "  ok    $($i[1])"
+    if (-not $DryRun -and (-not (Test-Path $dst) -or (Get-FileHash $srcIcon).Hash -ne (Get-FileHash $dst).Hash)) {
+        Copy-Item $srcIcon $dst -Force
+        Write-Host "  ok    $($i[1])"
+    } else {
+        Write-Host "  skip  (already applied) $($i[1])"
+    }
 }
 
 if ($script:failed -gt 0) { Write-Host "`n$($script:failed) edit(s) FAILED - nothing is half-applied only if -DryRun; check git -C client\rustdesk diff" -ForegroundColor Red; exit 1 }
 Write-Host "`nAll edits $(if ($DryRun) {'verified (dry run, nothing changed)'} else {'applied'})." -ForegroundColor Green
+exit 0
