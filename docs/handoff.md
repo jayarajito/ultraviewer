@@ -22,6 +22,8 @@
   Fixed: deleted flutter/.dart_tool + flutter/build, pub get, build-pyonly.ps1. UI renders (ID shown, Powered by JustKeep).
   New zip dist\JustKeep-0.3.0-win-x64.zip sha256 48ed218009472581be3b066347f4201dc6f23bc4761e2829a88df51d3c9983bd.
   Debug helper: scripts\debug-run-client.ps1 (captures Flutter stdout + screenshot). NOT committed.
+- Kiro "Large always-included steering" warning fixed: .kiro/steering/progress-log.md (51 KB) moved to
+  docs/progress-history.md; the steering file is now a ~2.5 KB summary (steering total 51 KB -> 16 KB). Uncommitted.
 - Black window on remote aishu-laptop (ID 1640317417, installed): remote logs (E:\JustkeepLogs) show capture (DXGI)
   + encode working (hevc_qsv, VP9, VP8 tried), no capture errors; laptop has hybrid graphics (Intel + NVIDIA).
   Diagnosis: the app window rendered on the NVIDIA GPU is not captured by DXGI duplication on the Intel-attached
