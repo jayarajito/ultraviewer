@@ -9,7 +9,10 @@ Current state, commands and gotchas: `docs/handoff.md`. Keep THIS file short (it
 
 ## Status (2026-12-17)
 - Client **JustKeep v0.3.0** (renamed from JustKeepRemote, icon "JK"): built locally and in CI, user-tested, release
-  release drafted by CI (user was publishing it; confirm on GitHub Releases). Based on RustDesk 1.5.1 (AGPL-3.0), patched by `client/apply-jkr-patches.ps1`.
+  release drafted by CI (user was publishing it; confirm on GitHub Releases).
+- **Client source is now OUR FORK in `client/rustdesk`** (2026-12-19): upstream 1.5.1 imported unmodified (commit
+  20eb126), our patches applied and committed (d3ef925). Build + CI use it; no upstream fetch. Patch script kept
+  (re-runs skip; CI guard fails if it would change anything). Server (`vendor/rustdesk-server`) not forked yet. Based on RustDesk 1.5.1 (AGPL-3.0), patched by `client/apply-jkr-patches.ps1`.
 - Server (hbbs+hbbr) runs on the shared kubeadm cluster via Helm chart `helm/jkr-server`:
   prod `jkr.jayarajnarayanan.in` ports 21115-21119 (ns jkr-prod), int 22115-22119 (ns jkr-int).
   `development` branch -> deploy-int; `main` -> prod only (manual). ECR pull secret expires in 12h:

@@ -1,7 +1,8 @@
 # How screen capture works (Windows)
 
 Deep dive into one part of `docs/CODEBASE.md`. Everything here is **upstream RustDesk 1.5.1 code** (we do not patch
-it). File and line references are to `vendor/rustdesk` at the pinned commit `04360797` and were read directly;
+it yet, but since the fork you can edit it directly in `client/rustdesk`). File and line references were read in
+the upstream code at commit `04360797`, which is identical to `client/rustdesk` for these files;
 line numbers will move if upstream is upgraded. Written 2026-12-17.
 
 ## 1. Where it runs
@@ -154,8 +155,8 @@ If this is resumed, start with: which app, and does Win+Shift+S show it black on
 
 ## 8. Where to change things (if you ever want to)
 
-We do not patch capture today. If you need to, do it through `client/apply-jkr-patches.ps1` (anchored edits), not
-by editing `vendor/` directly. Likely places:
+Capture is not changed yet. To change it, edit the files directly in `client/rustdesk` (our fork) and commit.
+Likely places:
 - default to GDI: change the `enable_directx_capture()` default in `libs/scrap/src/common/codec.rs` (~882).
 - frame rate / quality limits: `src/server/video_qos.rs`.
 - capture a specific window instead of the monitor: not supported upstream on Windows; would need a new capturer

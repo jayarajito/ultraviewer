@@ -1,5 +1,5 @@
 # Debug helper: start the built client with stdout/stderr captured, wait, then screenshot the screen.
-param([string]$Exe = 'C:\jkr\vendor\rustdesk\flutter\build\windows\x64\runner\Release\rustdesk.exe', [int]$Wait = 15)
+param([string]$Exe = 'C:\jkr\client\rustdesk\flutter\build\windows\x64\runner\Release\rustdesk.exe', [int]$Wait = 15)
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 $out = Join-Path $PSScriptRoot 'debug-run'
 New-Item -ItemType Directory -Force $out | Out-Null

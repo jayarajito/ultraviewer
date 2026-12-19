@@ -11,27 +11,37 @@ For current status and commands see `docs/handoff.md`; for old history see `docs
 
 ## 1. The big idea
 
-JustKeep is **not written from scratch**. It is **RustDesk 1.5.1** (open source, AGPL-3.0) with a small set of
-automated source edits applied on top, plus our own server deployment.
+JustKeep is **not written from scratch**. It started as **RustDesk 1.5.1** (open source, AGPL-3.0). Since
+2026-12-19 the full client source is **forked into this repo at `client/rustdesk/`** and we edit it directly
+(see `client/rustdesk/UPSTREAM.md`). The build no longer downloads anything from the RustDesk repository.
 
 ```
- your repo (small)                         upstream (huge, NOT committed)
- ┌───────────────────────────┐             ┌────────────────────────────┐
- │ client/apply-jkr-patches  │──edits────▶ │ vendor/rustdesk  (client)  │
- │ client/src/jkr_update*.rs │──copied───▶ │   pinned commit 04360797   │
- │ client/branding/out/*.ico │──copied───▶ │   hbb_common fae47e0       │
- │ client/VERSION            │             └────────────────────────────┘
- │                           │             ┌────────────────────────────┐
- │ server/Dockerfile         │──builds───▶ │ vendor/rustdesk-server     │
- │ helm/jkr-server           │──deploys──▶ │   (hbbs + hbbr)  v1.1.17   │
- └───────────────────────────┘             └────────────────────────────┘
+ this repo
+ ┌──────────────────────────────────────────────────────────────────────────┐
+ │ client/rustdesk/            OUR client source (fork of RustDesk 1.5.1,   │
+ │   src/, libs/, flutter/       hbb_common inlined). Edit freely.          │
+ │ client/apply-jkr-patches.ps1  kept: already applied to the fork; re-runs │
+ │ client/src/jkr_update*.rs     skip. Syncs client/VERSION. Still works on │
+ │ client/branding/out/          a fresh upstream checkout (-Vendor <path>).│
+ │ client/VERSION                                                           │
+ │ server/Dockerfile ──builds──▶ vendor/rustdesk-server (still upstream,    │
+ │ helm/jkr-server               pinned; NOT yet forked)                    │
+ └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-`vendor/` is git-ignored. It is re-created by checking out the pinned upstream commits, so every release is
-reproducible: **upstream source + our patch script + our version number = JustKeep**.
+Git history of the fork: commit `20eb126` = unmodified upstream import; `d3ef925` = our patches applied. So
+`git diff 20eb126 -- client/rustdesk` always shows every change we made to RustDesk.
 
-Why a patch *script* and not a `.patch` file: the script fails loudly if an anchor line moved (e.g. after a
-RustDesk upgrade) instead of half-applying, and it ignores CRLF/LF differences. Re-running it is safe.
+Ownership in plain terms: you can change any file in `client/rustdesk`. You own the copyright of your changes;
+the original code stays RustDesk's under AGPL-3.0, so the whole app stays AGPL-3.0 (keep their notices, publish
+the source to whoever gets the app). Merging upstream fixes is optional and manual (`UPSTREAM.md`).
+
+Two kinds of change, both fine:
+- **Direct edits** in `client/rustdesk` (normal code changes). Recommended for anything new.
+- **The patch script** (`apply-jkr-patches.ps1`, anchored, idempotent edits). Kept as requested. Note: it
+  copies `client/src/jkr_update*.rs` and `client/branding/out/*` into the fork, so edit those **originals**, not
+  the copies, or the script/CI guard will overwrite/flag them. CI runs the script and fails if it would change
+  anything, so the fork and the script cannot silently drift apart.
 
 ## 2. How a remote session works (runtime)
 
@@ -69,7 +79,8 @@ On the controlled PC, once a session is authorised:
 | Path | What it is |
 |---|---|
 | `client/VERSION` | Single source of truth for our version (`0.3.0`). Everything else is derived from it. |
-| `client/apply-jkr-patches.ps1` | **The heart of the client.** Anchored, idempotent edits applied to `vendor/rustdesk`. |
+| `client/rustdesk/` | **Our client source** (forked RustDesk 1.5.1 + our changes). Build from here. |
+| `client/apply-jkr-patches.ps1` | Anchored, idempotent edits (already applied to `client/rustdesk`; also usable on a fresh upstream checkout). |
 | `client/src/jkr_update.rs` | Our update check (I/O: GitHub API call, 12 h timer, pushes result to the UI). |
 | `client/src/jkr_update_logic.rs` | Pure decision logic for the update check (version parsing, pick newest release). Unit-tested. |
 | `client/branding/make-icons.ps1` | Generates the placeholder "JK" icon set into `client/branding/out/` (committed). |
@@ -81,7 +92,7 @@ On the controlled PC, once a session is authorised:
 | `docs/` | `handoff.md` (resume here), `progress-history.md`, this file. |
 | `.kiro/steering/` | Short project notes Kiro loads each session (architecture, tech stack, summary log). |
 | `README.md`, `LICENSE` | Public readme; AGPL-3.0 text. |
-| `vendor/`, `tools/`, `dist/`, `existingapp/` | **Git-ignored**: upstream checkouts, local toolchains (Flutter, NASM), built zips, a reference pipeline. |
+| `vendor/`, `tools/`, `dist/`, `existingapp/` | **Git-ignored**: old upstream checkouts (`vendor/rustdesk` no longer used for builds; `vendor/rustdesk-server` still used by the server build), local toolchains (Flutter, NASM), built zips, a reference pipeline. |
 
 ## 4. The client patch script, step by step
 
@@ -122,7 +133,7 @@ so `scripts/test-update-logic.ps1` (and CI job `client-update-logic`) can unit-t
 
 ## 5. RustDesk internals (map of the upstream code)
 
-`vendor/rustdesk` has two halves joined by a bridge:
+`client/rustdesk` (our fork) has two halves joined by a bridge:
 
 - **Rust core** (`src/`, `libs/`), compiled into `librustdesk.dll`.
 - **Flutter UI** (`flutter/`), compiled into the exe (`rustdesk.exe`, shipped to users as `JustKeep.exe`).
@@ -193,7 +204,7 @@ elevated (UAC) windows, and it stops when you log out. Logs seen during troubles
 | `ci.yml` | push/PR to `development`, `main` | helm lint + render + kubeconform, hadolint, Python tests (SG script), update-logic unit tests, shellcheck, actionlint. |
 | `deploy-int.yml` | push to `development` touching `server/`, `helm/`, … or manual | Build image from source, smoke-test it, push to ECR with the git SHA tag, then deploy to `jkr-int` (opens the AWS security group for the runner IP temporarily). |
 | `deploy-prod.yml` | manual, from `main` only | Promotes an **existing** int-tested image SHA to `jkr-prod`; warns that `Recreate` causes a short outage; checks the public key did not change. |
-| `client-build.yml` | manual | `check-inputs` → `bridge` (generate frb files on Ubuntu) → `build` (windows-2022: pinned upstream checkout, apply patches, Flutter 3.24.5, Rust 1.75, vcpkg static deps, `build.py --flutter --hwcodec`, `verify-client.ps1`, `package-client.ps1`) → `release` (draft pre-release with the zip). Input `release_tag` must equal `v<client/VERSION>`. |
+| `client-build.yml` | manual | `check-inputs` → `bridge` (generate frb files on Ubuntu) → `build` (windows-2022: builds `client/rustdesk` from this repo, patch script as a no-change guard, Flutter 3.24.5, Rust 1.75, vcpkg static deps, `build.py --flutter --hwcodec`, `verify-client.ps1`, `package-client.ps1`) → `release` (draft pre-release with the zip). Input `release_tag` must equal `v<client/VERSION>`. |
 
 Third-party actions are pinned to full commit SHAs. (A stale pin of `flutter-action` once made the build fail only
 after the long Rust compile; there is now a fail-fast "Check Flutter is usable" step.)
@@ -218,11 +229,13 @@ after the long Rust compile; there is now a fail-fast "Check Flutter is usable" 
 
 ## 9. Releasing a client version
 
-1. Edit `client/VERSION` (e.g. `0.3.1`). Do **not** edit version strings elsewhere; the patch script syncs them.
-2. Change patches/branding if needed. Run `apply-jkr-patches.ps1 -DryRun` on a pristine `vendor/rustdesk` to be sure
-   every anchor still matches.
-3. Local check (optional): reset `vendor/rustdesk` and `hbb_common` (`git checkout -- .`), apply patches,
-   `shortpath-build.ps1`, `verify-client.ps1`, `package-client.ps1`, test the zip (portable and installed).
+1. Edit `client/VERSION` (e.g. `0.3.1`), then run `client\apply-jkr-patches.ps1 -Key <pubkey>` once: it writes the
+   version into `client/rustdesk/Cargo.toml`, `Cargo.lock` and `flutter/pubspec.yaml`. Commit those changes
+   (CI fails if the script would still change something).
+2. Make your code changes directly in `client/rustdesk` (or via the patch script).
+3. Local check (optional): `flutter pub get` in `client/rustdesk/flutter` (env from `scripts\env.ps1`), then
+   `scripts\build-pyonly.ps1` (or `shortpath-build.ps1`), `verify-client.ps1`, `package-client.ps1`, test the zip
+   (portable and installed).
 4. Commit, push to `development`.
 5. Actions → *Build client (Windows)* → release ON, `release_tag = v<VERSION>`.
 6. Review and publish the draft release. Installed older versions (≥ 0.2.0) show the update banner within 12 h.
@@ -231,8 +244,10 @@ after the long Rust compile; there is now a fail-fast "Check Flutter is usable" 
 
 - **Changing the app name changes everything on the user's PC** (config folder, service, install dir, ID and
   permanent password). Old and new installs coexist; there is no migration.
-- **`vendor/` is disposable.** Never hand-edit it; change the patch script. Reset with `git checkout -- .` inside
-  `vendor/rustdesk` and `vendor/rustdesk/libs/hbb_common`.
+- **The client source is `client/rustdesk` (committed).** `vendor/rustdesk` is an old, disposable upstream
+  checkout, useful only to compare with upstream. `vendor/rustdesk-server` is still the server build source.
+- **Edit the originals** `client/src/jkr_update*.rs` and `client/branding/out/*`; the patch script copies them into
+  the fork.
 - **The client is locked to our server** and cannot be pointed elsewhere from the UI (`OVERWRITE_SETTINGS`).
 - **Minimize-to-tray only works on installed copies.**
 - **Build gotchas** (full list in `docs/handoff.md`): Flutter must be 3.24.5; build from `C:\jkr`; stop running

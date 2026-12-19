@@ -3,7 +3,7 @@
 # terminating errors (that killed the build silently when output was redirected to a log).
 . C:\jkr\scripts\env.ps1
 $ErrorActionPreference = 'Continue'
-Set-Location C:\jkr\vendor\rustdesk
+Set-Location C:\jkr\client\rustdesk
 $env:PYTHONUNBUFFERED = '1'
 cmd /c "python -u build.py --flutter --hwcodec --skip-portable-pack 2>&1"
 "PYTHON EXIT $LASTEXITCODE"

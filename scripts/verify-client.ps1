@@ -5,7 +5,7 @@
 # Used by the client-build workflow and runnable locally:
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-client.ps1 [-Dir <Release folder>]
 param(
-    [string]$Dir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'vendor\rustdesk\flutter\build\windows\x64\runner\Release'),
+    [string]$Dir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'client\rustdesk\flutter\build\windows\x64\runner\Release'),
     [string]$ServerHost = 'jkr.jayarajnarayanan.in',
     [string]$Key = 'WBQWPJXUFJcOp+ndfi9d6B+IOh719m5PNsa+45G6H0s=',
     [string]$AppName = 'JustKeep',

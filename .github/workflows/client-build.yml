@@ -1,7 +1,8 @@
 name: Build client (Windows)
 
-# Builds the JustKeep Windows client from source: the pinned upstream RustDesk checkout
-# plus our patches (client/apply-jkr-patches.ps1). Uploads a zip as a workflow artifact and,
+# Builds the JustKeep Windows client from source: our fork of the RustDesk client in client/rustdesk
+# (imported from upstream 1.5.1, see client/rustdesk/UPSTREAM.md, with our changes committed in it).
+# No upstream repository is fetched. Uploads a zip as a workflow artifact and,
 # when asked, creates a DRAFT GitHub release for you to review and publish.
 #
 # Manual only. A cold build takes well over an hour (vcpkg compiles ffmpeg/aom, then a large
@@ -35,10 +36,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Upstream client source, pinned to a FULL commit SHA (+ the hbb_common submodule it points at).
-  UPSTREAM_REPO: rustdesk/rustdesk
-  UPSTREAM_REF: 04360797addc71138ea30e6c630c073811d9a1d5
-  UPSTREAM_HBB_COMMON: fae47e024dd83cef6aaecde0aa7d11731df11649
+  # Client source: our fork, committed in this repository at client/rustdesk (no upstream fetch).
   # Toolchain versions: same as upstream CI for Windows.
   RUST_VERSION: "1.75"
   FLUTTER_VERSION: "3.24.5"
@@ -82,22 +80,14 @@ jobs:
     needs: check-inputs
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: client/rustdesk
     steps:
-      - name: Check out upstream source
+      - name: Check out this repository (client source = client/rustdesk)
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          repository: ${{ env.UPSTREAM_REPO }}
-          ref: ${{ env.UPSTREAM_REF }}
-          submodules: recursive
           persist-credentials: false
-
-      - name: Verify the checkout is exactly what is pinned
-        run: |
-          set -euo pipefail
-          got="$(git rev-parse HEAD)"
-          test "$got" = "$UPSTREAM_REF" || { echo "::error::HEAD $got != pinned $UPSTREAM_REF"; exit 1; }
-          sub="$(git -C libs/hbb_common rev-parse HEAD)"
-          test "$sub" = "$UPSTREAM_HBB_COMMON" || { echo "::error::hbb_common $sub != pinned $UPSTREAM_HBB_COMMON"; exit 1; }
 
       - name: Install prerequisites
         run: |
@@ -114,6 +104,7 @@ jobs:
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
         with:
           prefix-key: jkr-bridge
+          workspaces: client/rustdesk
 
       - name: Install Flutter (bridge flavour)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -147,10 +138,10 @@ jobs:
           name: bridge-files
           if-no-files-found: error
           path: |
-            ./src/bridge_generated.rs
-            ./src/bridge_generated.io.rs
-            ./flutter/lib/generated_bridge.dart
-            ./flutter/lib/generated_bridge.freezed.dart
+            client/rustdesk/src/bridge_generated.rs
+            client/rustdesk/src/bridge_generated.io.rs
+            client/rustdesk/flutter/lib/generated_bridge.dart
+            client/rustdesk/flutter/lib/generated_bridge.freezed.dart
 
   build:
     name: Build and package
@@ -161,48 +152,36 @@ jobs:
       VCPKG_ROOT: C:\vcpkg-jkr
       VCPKG_DISABLE_METRICS: "1"
     steps:
-      - name: Check out this repository
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-
-      - name: Check out upstream source
+      - name: Check out this repository (client source = client/rustdesk)
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          repository: ${{ env.UPSTREAM_REPO }}
-          ref: ${{ env.UPSTREAM_REF }}
-          path: vendor/rustdesk
-          submodules: recursive
           persist-credentials: false
-
-      - name: Verify the checkout is exactly what is pinned
-        shell: bash
-        run: |
-          set -euo pipefail
-          got="$(git -C vendor/rustdesk rev-parse HEAD)"
-          test "$got" = "$UPSTREAM_REF" || { echo "::error::HEAD $got != pinned $UPSTREAM_REF"; exit 1; }
-          sub="$(git -C vendor/rustdesk/libs/hbb_common rev-parse HEAD)"
-          test "$sub" = "$UPSTREAM_HBB_COMMON" || { echo "::error::hbb_common $sub != pinned $UPSTREAM_HBB_COMMON"; exit 1; }
 
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: bridge-files
-          path: vendor/rustdesk
+          path: client/rustdesk
 
       - name: Check the bridge files landed in the right place
         shell: bash
         run: |
           set -euo pipefail
-          test -s vendor/rustdesk/src/bridge_generated.rs \
-            || { echo "::error::bridge_generated.rs not found; artifact layout changed"; find vendor/rustdesk -name 'bridge_generated*' -o -name 'generated_bridge*'; exit 1; }
-          test -s vendor/rustdesk/flutter/lib/generated_bridge.dart
+          test -s client/rustdesk/src/bridge_generated.rs \
+            || { echo "::error::bridge_generated.rs not found; artifact layout changed"; find client/rustdesk -name 'bridge_generated*' -o -name 'generated_bridge*'; exit 1; }
+          test -s client/rustdesk/flutter/lib/generated_bridge.dart
 
-      # Our changes to the client: server + key, name, no phone-home, locked settings, branding.
-      # Fails if any anchor line moved.
-      - name: Apply JustKeep patches
+      # Our changes are committed in client/rustdesk. The patch script is kept and run as a guard:
+      # every edit must report "skip (already applied)" (it also re-syncs client/VERSION). If it has
+      # to change anything, the committed source is out of date with the script, so the build fails.
+      - name: Check the JustKeep changes are present (patch script must change nothing)
         shell: pwsh
         run: |
           ./client/apply-jkr-patches.ps1 -Key $env:SERVER_KEY -ServerHost $env:SERVER_HOST `
-            -Vendor "$env:GITHUB_WORKSPACE\vendor\rustdesk"
+            -Vendor "$env:GITHUB_WORKSPACE\client\rustdesk"
+          if ($LASTEXITCODE -ne 0) { throw "apply-jkr-patches.ps1 failed" }
+          $changed = git status --porcelain -- client/rustdesk
+          if ($changed) { $changed; throw "client/rustdesk differs from what apply-jkr-patches.ps1 produces: run it locally and commit the result" }
 
       - name: Install LLVM and Clang
         uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
@@ -236,7 +215,7 @@ jobs:
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
         with:
           prefix-key: jkr-windows-2022
-          workspaces: vendor/rustdesk
+          workspaces: client/rustdesk
 
       # vcpkg at upstream's commit, cloned directly (no third-party action). Binary packages are
       # cached in a plain directory so later runs skip compiling ffmpeg/aom.
@@ -253,11 +232,11 @@ jobs:
         uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c # v3
         with:
           path: C:\vcpkg-bincache
-          key: vcpkg-bin-${{ env.VCPKG_COMMIT_ID }}-${{ hashFiles('vendor/rustdesk/vcpkg.json', 'vendor/rustdesk/res/vcpkg/**', 'vendor/rustdesk/res/vcpkg-triplets/**') }}
+          key: vcpkg-bin-${{ env.VCPKG_COMMIT_ID }}-${{ hashFiles('client/rustdesk/vcpkg.json', 'client/rustdesk/res/vcpkg/**', 'client/rustdesk/res/vcpkg-triplets/**') }}
 
       - name: Install vcpkg dependencies (static triplet)
         shell: bash
-        working-directory: vendor/rustdesk
+        working-directory: client/rustdesk
         env:
           # hwcodec links ffmpeg statically; the HOST triplet must be the static one too, otherwise
           # ffmpeg is built only for x64-windows and the static include dir stays empty.
@@ -281,7 +260,7 @@ jobs:
       - name: Create short build path
         shell: pwsh
         run: |
-          New-Item -ItemType Junction -Path C:\rd -Target "$env:GITHUB_WORKSPACE\vendor\rustdesk" | Out-Null
+          New-Item -ItemType Junction -Path C:\rd -Target "$env:GITHUB_WORKSPACE\client\rustdesk" | Out-Null
           Get-ChildItem C:\rd | Select-Object -First 3
 
       - name: Build the client
@@ -294,7 +273,7 @@ jobs:
 
       - name: Verify the client is what we intend to ship
         shell: pwsh
-        run: ./scripts/verify-client.ps1 -Dir "$env:GITHUB_WORKSPACE\vendor\rustdesk\flutter\build\windows\x64\runner\Release" -ServerHost $env:SERVER_HOST -Key $env:SERVER_KEY
+        run: ./scripts/verify-client.ps1 -Dir "$env:GITHUB_WORKSPACE\client\rustdesk\flutter\build\windows\x64\runner\Release" -ServerHost $env:SERVER_HOST -Key $env:SERVER_KEY
 
       - name: Package
         shell: pwsh
@@ -334,8 +313,7 @@ jobs:
           JustKeep Windows client, built by GitHub Actions run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}.
 
           Based on RustDesk (AGPL-3.0). Corresponding source: this repository at commit ${GITHUB_SHA}
-          (patches in \`client/apply-jkr-patches.ps1\`) applied to ${UPSTREAM_REPO} at ${UPSTREAM_REF}
-          (hbb_common ${UPSTREAM_HBB_COMMON}).
+          (client source in \`client/rustdesk\`, forked from RustDesk 1.5.1; see \`client/rustdesk/UPSTREAM.md\`).
 
           Unzip and run JustKeep.exe. Click Install for unattended access and UAC / login-screen control.
           The build is not code-signed, so Windows SmartScreen may warn.

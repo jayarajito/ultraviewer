@@ -15,10 +15,11 @@ under the **GNU AGPL v3** (see `LICENSE`). Upstream copyright notices are kept.
 - Renamed and re-branded (own settings folder `%APPDATA%\JustKeep`, own Windows service name).
 - The client never contacts rustdesk.com (update check, hardware-fingerprint upload, default API host and
   the public fallback server are removed). The server image removes the same upstream phone-home.
-- Everything is built from source by GitHub Actions from a pinned upstream commit.
+- Everything is built from source by GitHub Actions from this repository.
 
-All client changes live in `client/apply-jkr-patches.ps1`, applied to the pinned upstream checkout.
-That script is the corresponding source for our changes.
+The complete client source is in `client/rustdesk` (our fork of RustDesk 1.5.1, see
+`client/rustdesk/UPSTREAM.md`); that folder plus this repository is the corresponding source of every release.
+`client/apply-jkr-patches.ps1` records our original changes as anchored edits and is kept as a reference and guard.
 
 ## Using the client
 
@@ -44,7 +45,8 @@ products flag any remote-control software.
 
 | Path | What it is |
 |---|---|
-| `client/` | Patch script for the RustDesk client, plus placeholder icons (`client/branding`) |
+| `client/rustdesk/` | Client source (forked RustDesk 1.5.1 with our changes) |
+| `client/` | Version, patch script, update-check sources, placeholder icons (`client/branding`) |
 | `server/` | `Dockerfile` (server image built from source) and local dev compose |
 | `helm/jkr-server/` | Helm chart for the server (see its README) |
 | `.github/workflows/` | CI, server deploy (int, prod) and the Windows client build (see its README) |

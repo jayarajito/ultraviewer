@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'env.ps1')
 
-$rustdesk = Join-Path $repo 'vendor\rustdesk'
+$rustdesk = Join-Path $repo 'client\rustdesk'
 Set-Location $rustdesk
 
 Write-Host "=== cargo install cargo-expand 1.0.95 ===" -ForegroundColor Cyan

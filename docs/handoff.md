@@ -22,7 +22,13 @@
   Fixed: deleted flutter/.dart_tool + flutter/build, pub get, build-pyonly.ps1. UI renders (ID shown, Powered by JustKeep).
   New zip dist\JustKeep-0.3.0-win-x64.zip sha256 48ed218009472581be3b066347f4201dc6f23bc4761e2829a88df51d3c9983bd.
   Debug helper: scripts\debug-run-client.ps1 (captures Flutter stdout + screenshot). NOT committed.
-- DECISION PENDING (user wants to own/modify all source, not rely on upstream RustDesk): options A keep patch script,
+- ✅ OPTION B DONE (2026-12-19): client source forked into client/rustdesk (import 20eb126 = pristine upstream,
+  d3ef925 = our patches). Scripts + client-build.yml now build client/rustdesk (no upstream checkout; patch script
+  runs as a no-change guard). Rust target moved from vendor/rustdesk. Local build from the fork OK, verify-client
+  ALL PASS, starts with no Dart errors; zip sha256 02edd2a6...647a. NOT yet run in CI, NOT pushed.
+  Local build now: env.ps1 + `flutter pub get` in C:\jkr\client\rustdesk\flutter, then scripts\build-pyonly.ps1.
+  Server source (vendor/rustdesk-server) NOT forked yet - ask user.
+- (was) DECISION PENDING (user wants to own/modify all source, not rely on upstream RustDesk): options A keep patch script,
   B fork vendor/rustdesk(+hbb_common, rustdesk-server) into this repo and edit directly, C rewrite modules (e.g.
   capture via Windows Graphics Capture). AGPL: forks stay AGPL with notices; only fully self-written code can be
   relicensed. Asked user: goal (B+C-selected vs full rewrite) and the list of changes from their research.

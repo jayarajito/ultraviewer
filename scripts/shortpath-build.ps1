@@ -27,7 +27,7 @@ $env:LongPathsEnabled = '1'
 # Run the build using the SHORT path for everything.
 . (Join-Path $short 'scripts\env.ps1')
 
-$rustdesk = Join-Path $short 'vendor\rustdesk'
+$rustdesk = Join-Path $short 'client\rustdesk'
 Set-Location $rustdesk
 
 # Clean stale flutter build (generator/path cache from the long-path attempts).

@@ -1,4 +1,7 @@
-# Applies the JustKeep (M2) source patches to the RustDesk 1.5.1 checkout in vendor/rustdesk.
+# Applies the JustKeep source patches to a RustDesk 1.5.1 source tree.
+# Default target: our fork in client/rustdesk, where they are already applied and committed (re-running skips
+# every edit; still run it after bumping client/VERSION so the version fields follow). Use -Vendor <path> to apply
+# them to a fresh upstream checkout instead (e.g. when evaluating an upstream upgrade).
 #
 #   powershell -ExecutionPolicy Bypass -File client\apply-jkr-patches.ps1 -Key '<prod public key>'
 #   ... -DryRun    only verify that every anchor is found exactly once; change nothing
@@ -22,7 +25,7 @@ param(
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
-if (-not $Vendor) { $Vendor = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) 'vendor\rustdesk' }
+if (-not $Vendor) { $Vendor = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) 'client\rustdesk' }
 
 if ($Key -notmatch '^[A-Za-z0-9+/]{43}=$') { throw "Key is not a 32-byte base64 public key (44 chars ending in '='): '$Key'" }
 if ($ServerHost -notmatch '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$') { throw "Bad ServerHost '$ServerHost'" }
@@ -220,5 +223,5 @@ foreach ($i in $icons) {
     Write-Host "  ok    $($i[1])"
 }
 
-if ($script:failed -gt 0) { Write-Host "`n$($script:failed) edit(s) FAILED - nothing is half-applied only if -DryRun; check git -C vendor\rustdesk diff" -ForegroundColor Red; exit 1 }
+if ($script:failed -gt 0) { Write-Host "`n$($script:failed) edit(s) FAILED - nothing is half-applied only if -DryRun; check git -C client\rustdesk diff" -ForegroundColor Red; exit 1 }
 Write-Host "`nAll edits $(if ($DryRun) {'verified (dry run, nothing changed)'} else {'applied'})." -ForegroundColor Green
