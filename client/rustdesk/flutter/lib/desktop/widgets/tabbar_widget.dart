@@ -651,7 +651,7 @@ class _DesktopTabState extends State<DesktopTab>
                         Offstage(
                             offstage: !showTitle,
                             child: const Text(
-                              "RustDesk",
+                              "JustKeep",
                               style: TextStyle(fontSize: 13),
                             ).marginOnly(left: 2))
                       ]).marginOnly(
@@ -785,7 +785,7 @@ class WindowActionPanelState extends State<WindowActionPanel> {
                   icon: IconFont.min,
                   onTap: () {
                     if (widget.isMainWindow) {
-                      windowManager.minimize();
+                      (isWindows && bind.mainIsInstalled() && mainGetLocalBoolOptionSync('hide-on-minimize') && bind.mainGetOptionSync(key: kOptionStopService) != 'Y') ? windowManager.hide() : windowManager.minimize();
                     } else {
                       WindowController.fromWindowId(kWindowId!).minimize();
                     }

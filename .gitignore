@@ -12,6 +12,9 @@ vendor/rustdesk/target/
 vendor/rustdesk/flutter/build/
 vendor/rustdesk/flutter/.dart_tool/
 vendor/rustdesk-server/target/
+client/rustdesk/target/
+client/rustdesk/flutter/build/
+client/rustdesk/flutter/.dart_tool/
 tools/flutter-*/
 tools/nasm-*/
 *.tar
